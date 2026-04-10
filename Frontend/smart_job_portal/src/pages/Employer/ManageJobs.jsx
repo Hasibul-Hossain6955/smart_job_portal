@@ -12,6 +12,7 @@ import Header from "../LandingPage/components/Header";
 import axiosInstance from "../../utils/axiosInstance";
 import { API_PATHS } from "../../utils/apiPath";
 import { getErrorMessage } from "../../utils/helper";
+import { formatSalary } from "../../utils/formatSalary";
 
 const ManageJobs = () => {
   const [jobs, setJobs] = useState([]);
@@ -98,7 +99,7 @@ const ManageJobs = () => {
 
                       <div className="flex items-center gap-2">
                         <Wallet className="h-4 w-4" />
-                        <span>{job.salary}</span>
+                        <span>{formatSalary(job.salary)}</span>
                       </div>
                     </div>
                   </div>

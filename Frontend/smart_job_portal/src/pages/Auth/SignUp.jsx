@@ -13,17 +13,23 @@ import {
   Building2,
   Upload,
   Image as ImageIcon,
+  Sparkles,
+  ShieldCheck,
+  ArrowRight,
+  Check,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useAuth } from "../../context/AuthContext";
 import uploadImage from "../../utils/uploadImage";
 import { getDashboardRouteByRole, getErrorMessage } from "../../utils/helper";
+import GoogleAuthButton from "../../components/GoogleAuthButton";
+import heroImage from "../../assets/hero.png";
 
 const SignUp = () => {
   const fileInputRef = useRef(null);
   const navigate = useNavigate();
-  const { register } = useAuth();
+  const { register, loginWithGoogle } = useAuth();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -42,6 +48,7 @@ const SignUp = () => {
     showConfirmPassword: false,
     success: false,
     imagePreview: "",
+    googleLoading: false,
   });
 
   const validateName = (name) => {
@@ -248,42 +255,175 @@ const SignUp = () => {
     }
   };
 
+  const handleGoogleSignUp = async (response) => {
+    const roleError = validateRole(formData.role);
+
+    if (roleError || !formData.agreeTerms) {
+      setFormState((prev) => ({
+        ...prev,
+        errors: {
+          ...prev.errors,
+          role: roleError,
+          agreeTerms: !formData.agreeTerms ? "You must accept the terms" : "",
+        },
+      }));
+      toast.error("Please choose a role and accept the terms first");
+      return;
+    }
+
+    if (!response?.credential) {
+      toast.error("Google sign-up was cancelled");
+      return;
+    }
+
+    setFormState((prev) => ({
+      ...prev,
+      googleLoading: true,
+      errors: {},
+    }));
+
+    try {
+      const user = await loginWithGoogle({
+        credential: response.credential,
+        role: formData.role,
+      });
+
+      toast.success(
+        user?.role === "jobseeker"
+          ? "Job Seeker account created with Google"
+          : "Employer account created with Google",
+      );
+
+      navigate(getDashboardRouteByRole(user?.role), { replace: true });
+    } catch (error) {
+      const message = getErrorMessage(error, "Google sign-up failed");
+
+      setFormState((prev) => ({
+        ...prev,
+        errors: {
+          ...prev.errors,
+          general: message,
+        },
+      }));
+
+      toast.error(message);
+    } finally {
+      setFormState((prev) => ({
+        ...prev,
+        googleLoading: false,
+      }));
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-slate-950 text-white relative overflow-hidden">
+    <div className="relative min-h-screen overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white">
       <div className="absolute inset-0">
-        <div className="absolute -top-24 -left-20 h-72 w-72 rounded-full bg-cyan-500/20 blur-3xl" />
-        <div className="absolute top-1/3 -right-20 h-80 w-80 rounded-full bg-fuchsia-500/20 blur-3xl" />
-        <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-blue-500/10 blur-3xl" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:40px_40px]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,#f8fbff_0%,#eef4ff_45%,#f8fafc_100%)] dark:bg-[linear-gradient(180deg,#020617_0%,#0b1120_45%,#111827_100%)]" />
+        <div className="absolute -top-24 -left-20 h-72 w-72 rounded-full bg-cyan-500/15 blur-3xl dark:bg-cyan-500/20" />
+        <div className="absolute top-1/3 -right-20 h-80 w-80 rounded-full bg-fuchsia-500/15 blur-3xl dark:bg-fuchsia-500/20" />
+        <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-blue-500/8 blur-3xl dark:bg-blue-500/10" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:44px_44px]" />
       </div>
 
-      <div className="relative z-10 flex min-h-screen items-center justify-center px-4 py-10">
+      <div className="relative z-10 flex min-h-screen items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 30, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.7 }}
-          className="w-full max-w-6xl overflow-hidden rounded-3xl border border-white/10 bg-white/5 shadow-2xl backdrop-blur-xl"
+          className="w-full max-w-7xl overflow-hidden rounded-[28px] border border-slate-200/70 bg-white/80 shadow-2xl shadow-slate-200/50 backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.05] dark:shadow-black/30"
         >
-          <div className="grid lg:grid-cols-2">
-            <div className="hidden lg:flex flex-col justify-center bg-gradient-to-br from-cyan-500/20 via-blue-600/10 to-fuchsia-500/20 p-10 xl:p-14 border-r border-white/10">
-              <div>
-                <h1 className="text-4xl xl:text-5xl font-bold leading-tight">
-                  Create your
-                  <span className="block bg-gradient-to-r from-cyan-300 via-blue-400 to-fuchsia-400 bg-clip-text text-transparent">
-                    Job Portal account
-                  </span>
-                </h1>
+          <div className="grid lg:grid-cols-[1.02fr_0.98fr]">
+            <div className="relative hidden min-h-[920px] overflow-hidden border-r border-white/10 lg:block">
+              <img
+                src={heroImage}
+                alt="Career workspace"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(2,6,23,0.28)_0%,rgba(2,6,23,0.58)_32%,rgba(2,6,23,0.94)_100%)]" />
+              <div className="relative flex h-full flex-col justify-between p-10 xl:p-14">
+                <div>
+                  <Link to="/" className="inline-flex items-center gap-3">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-r from-blue-600 to-fuchsia-500 text-lg font-black text-white">
+                      JP
+                    </span>
+                    <span>
+                      <span className="block text-2xl font-black">JobPortal</span>
+                      <span className="block text-sm text-slate-300">
+                        Find jobs. Hire smarter.
+                      </span>
+                    </span>
+                  </Link>
 
-                <p className="mt-6 max-w-lg text-slate-300 text-base leading-7">
-                  Join as a job seeker or employer, upload your profile photo,
-                  and create your account with a modern signup experience.
-                </p>
+                  <div className="mt-10 inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-4 py-2 text-sm text-cyan-200">
+                    <Sparkles className="h-4 w-4" />
+                    Create your profile with purpose
+                  </div>
+
+                  <h1 className="mt-8 max-w-xl text-4xl font-black leading-tight xl:text-5xl">
+                    Create an account that fits how you work.
+                  </h1>
+
+                  <p className="mt-6 max-w-lg text-base leading-8 text-slate-300">
+                    Join as a job seeker or employer, upload your profile photo,
+                    and step into a cleaner platform built for modern hiring.
+                  </p>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="rounded-2xl border border-white/10 bg-slate-950/35 p-5 backdrop-blur-md">
+                    <ShieldCheck className="mb-3 h-5 w-5 text-cyan-300" />
+                    <p className="text-sm font-semibold text-white">
+                      One sign-up, two journeys
+                    </p>
+                    <p className="mt-2 text-sm leading-6 text-slate-300">
+                      Choose job seeker or employer and get the flow that matches
+                      your goals from the first screen.
+                    </p>
+                  </div>
+
+                  <div className="grid gap-4 xl:grid-cols-2">
+                    {[
+                      "Set up your profile",
+                      "Save and apply faster",
+                      "Manage hiring clearly",
+                      "Continue with Google",
+                    ].map((item) => (
+                      <div
+                        key={item}
+                        className="flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-950/35 p-4 backdrop-blur-md"
+                      >
+                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-cyan-400/15 text-cyan-300">
+                          <Check className="h-4 w-4" />
+                        </span>
+                        <span className="text-sm text-slate-200">{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="rounded-2xl border border-white/10 bg-slate-950/35 p-5 backdrop-blur-md">
+                    <div className="flex items-center justify-between gap-4">
+                      <p className="text-sm leading-6 text-slate-300">
+                        Build your identity once and keep your next step ready.
+                      </p>
+                      <ArrowRight className="h-5 w-5 text-fuchsia-300" />
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="p-6 sm:p-8 md:p-10 lg:p-12">
-              <div className="mx-auto w-full max-w-md">
+            <div className="p-5 sm:p-8 lg:p-10">
+              <div className="mx-auto w-full max-w-xl rounded-[24px] border border-slate-200/70 bg-white/85 p-6 shadow-2xl shadow-slate-200/50 backdrop-blur-md dark:border-white/10 dark:bg-slate-950/45 dark:shadow-black/20 sm:p-8">
                 <div className="mb-8">
+                  <Link
+                    to="/"
+                    className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-slate-400 transition hover:text-white lg:hidden"
+                  >
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-r from-blue-600 to-fuchsia-500 text-xs font-black text-white">
+                      JP
+                    </span>
+                    Back to JobPortal
+                  </Link>
+
                   <h2 className="text-3xl font-bold text-white">
                     Create Account
                   </h2>
@@ -311,146 +451,199 @@ const SignUp = () => {
                 )}
 
                 <form onSubmit={handleSubmit} className="space-y-5">
-                  <div>
-                    <label className="mb-2 block text-sm font-medium text-slate-200">
-                      Full Name
-                    </label>
-                    <div className="relative">
-                      <User className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-                      <input
-                        type="text"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleInputChange}
-                        placeholder="Enter your full name"
-                        className={`w-full rounded-2xl border bg-white/5 py-3.5 pl-12 pr-4 text-white placeholder:text-slate-500 outline-none transition duration-300 ${
-                          formState.errors.name
-                            ? "border-red-500/70 focus:ring-2 focus:ring-red-500/30"
-                            : "border-white/10 focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20"
-                        }`}
-                      />
-                    </div>
-                    {formState.errors.name && (
-                      <p className="mt-2 flex items-center gap-2 text-sm text-red-400">
-                        <AlertCircle className="h-4 w-4" />
-                        {formState.errors.name}
-                      </p>
-                    )}
-                  </div>
+                  <div className="grid gap-5 md:grid-cols-2">
+                    <div className="md:col-span-2">
+                      <label className="mb-3 block text-sm font-medium text-slate-200">
+                        I am a
+                      </label>
 
-                  <div>
-                    <label className="mb-2 block text-sm font-medium text-slate-200">
-                      Email Address
-                    </label>
-                    <div className="relative">
-                      <Mail className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-                      <input
-                        type="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleInputChange}
-                        placeholder="Enter your email"
-                        className={`w-full rounded-2xl border bg-white/5 py-3.5 pl-12 pr-4 text-white placeholder:text-slate-500 outline-none transition duration-300 ${
-                          formState.errors.email
-                            ? "border-red-500/70 focus:ring-2 focus:ring-red-500/30"
-                            : "border-white/10 focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20"
-                        }`}
-                      />
-                    </div>
-                    {formState.errors.email && (
-                      <p className="mt-2 flex items-center gap-2 text-sm text-red-400">
-                        <AlertCircle className="h-4 w-4" />
-                        {formState.errors.email}
-                      </p>
-                    )}
-                  </div>
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <button
+                          type="button"
+                          onClick={() => handleRoleSelect("jobseeker")}
+                          className={`rounded-2xl border p-4 text-left transition ${
+                            formData.role === "jobseeker"
+                              ? "border-cyan-400 bg-cyan-400/10"
+                              : "border-white/10 bg-white/5 hover:bg-white/10"
+                          }`}
+                        >
+                          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-white/10">
+                            <Briefcase className="h-5 w-5" />
+                          </div>
+                          <h3 className="font-semibold text-white">Job Seeker</h3>
+                          <p className="mt-1 text-sm text-slate-400">
+                            Looking for opportunities
+                          </p>
+                        </button>
 
-                  <div>
-                    <label className="mb-2 block text-sm font-medium text-slate-200">
-                      Password
-                    </label>
-                    <div className="relative">
-                      <Lock className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-                      <input
-                        type={formState.showPassword ? "text" : "password"}
-                        name="password"
-                        value={formData.password}
-                        onChange={handleInputChange}
-                        placeholder="Create a strong password"
-                        className={`w-full rounded-2xl border bg-white/5 py-3.5 pl-12 pr-14 text-white placeholder:text-slate-500 outline-none transition duration-300 ${
-                          formState.errors.password
-                            ? "border-red-500/70 focus:ring-2 focus:ring-red-500/30"
-                            : "border-white/10 focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20"
-                        }`}
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setFormState((prev) => ({
-                            ...prev,
-                            showPassword: !prev.showPassword,
-                          }))
-                        }
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-white"
-                      >
-                        {formState.showPassword ? (
-                          <EyeOff className="h-5 w-5" />
-                        ) : (
-                          <Eye className="h-5 w-5" />
-                        )}
-                      </button>
-                    </div>
-                    {formState.errors.password && (
-                      <p className="mt-2 flex items-center gap-2 text-sm text-red-400">
-                        <AlertCircle className="h-4 w-4" />
-                        {formState.errors.password}
-                      </p>
-                    )}
-                  </div>
+                        <button
+                          type="button"
+                          onClick={() => handleRoleSelect("employer")}
+                          className={`rounded-2xl border p-4 text-left transition ${
+                            formData.role === "employer"
+                              ? "border-fuchsia-400 bg-fuchsia-400/10"
+                              : "border-white/10 bg-white/5 hover:bg-white/10"
+                          }`}
+                        >
+                          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-white/10">
+                            <Building2 className="h-5 w-5" />
+                          </div>
+                          <h3 className="font-semibold text-white">Employer</h3>
+                          <p className="mt-1 text-sm text-slate-400">
+                            Hiring talent
+                          </p>
+                        </button>
+                      </div>
 
-                  <div>
-                    <label className="mb-2 block text-sm font-medium text-slate-200">
-                      Confirm Password
-                    </label>
-                    <div className="relative">
-                      <Lock className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-                      <input
-                        type={
-                          formState.showConfirmPassword ? "text" : "password"
-                        }
-                        name="confirmPassword"
-                        value={formData.confirmPassword}
-                        onChange={handleInputChange}
-                        placeholder="Confirm your password"
-                        className={`w-full rounded-2xl border bg-white/5 py-3.5 pl-12 pr-14 text-white placeholder:text-slate-500 outline-none transition duration-300 ${
-                          formState.errors.confirmPassword
-                            ? "border-red-500/70 focus:ring-2 focus:ring-red-500/30"
-                            : "border-white/10 focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20"
-                        }`}
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setFormState((prev) => ({
-                            ...prev,
-                            showConfirmPassword: !prev.showConfirmPassword,
-                          }))
-                        }
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-white"
-                      >
-                        {formState.showConfirmPassword ? (
-                          <EyeOff className="h-5 w-5" />
-                        ) : (
-                          <Eye className="h-5 w-5" />
-                        )}
-                      </button>
+                      {formState.errors.role && (
+                        <p className="mt-2 flex items-center gap-2 text-sm text-red-400">
+                          <AlertCircle className="h-4 w-4" />
+                          {formState.errors.role}
+                        </p>
+                      )}
                     </div>
-                    {formState.errors.confirmPassword && (
-                      <p className="mt-2 flex items-center gap-2 text-sm text-red-400">
-                        <AlertCircle className="h-4 w-4" />
-                        {formState.errors.confirmPassword}
-                      </p>
-                    )}
+
+                    <div>
+                      <label className="mb-2 block text-sm font-medium text-slate-200">
+                        Full Name
+                      </label>
+                      <div className="relative">
+                        <User className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+                        <input
+                          type="text"
+                          name="name"
+                          value={formData.name}
+                          onChange={handleInputChange}
+                          placeholder="Enter your full name"
+                          className={`w-full rounded-2xl border bg-white/5 py-3.5 pl-12 pr-4 text-white placeholder:text-slate-500 outline-none transition duration-300 ${
+                            formState.errors.name
+                              ? "border-red-500/70 focus:ring-2 focus:ring-red-500/30"
+                              : "border-white/10 focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20"
+                          }`}
+                        />
+                      </div>
+                      {formState.errors.name && (
+                        <p className="mt-2 flex items-center gap-2 text-sm text-red-400">
+                          <AlertCircle className="h-4 w-4" />
+                          {formState.errors.name}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="mb-2 block text-sm font-medium text-slate-200">
+                        Email Address
+                      </label>
+                      <div className="relative">
+                        <Mail className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+                        <input
+                          type="email"
+                          name="email"
+                          value={formData.email}
+                          onChange={handleInputChange}
+                          placeholder="Enter your email"
+                          className={`w-full rounded-2xl border bg-white/5 py-3.5 pl-12 pr-4 text-white placeholder:text-slate-500 outline-none transition duration-300 ${
+                            formState.errors.email
+                              ? "border-red-500/70 focus:ring-2 focus:ring-red-500/30"
+                              : "border-white/10 focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20"
+                          }`}
+                        />
+                      </div>
+                      {formState.errors.email && (
+                        <p className="mt-2 flex items-center gap-2 text-sm text-red-400">
+                          <AlertCircle className="h-4 w-4" />
+                          {formState.errors.email}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="mb-2 block text-sm font-medium text-slate-200">
+                        Password
+                      </label>
+                      <div className="relative">
+                        <Lock className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+                        <input
+                          type={formState.showPassword ? "text" : "password"}
+                          name="password"
+                          value={formData.password}
+                          onChange={handleInputChange}
+                          placeholder="Create a strong password"
+                          className={`w-full rounded-2xl border bg-white/5 py-3.5 pl-12 pr-14 text-white placeholder:text-slate-500 outline-none transition duration-300 ${
+                            formState.errors.password
+                              ? "border-red-500/70 focus:ring-2 focus:ring-red-500/30"
+                              : "border-white/10 focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20"
+                          }`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setFormState((prev) => ({
+                              ...prev,
+                              showPassword: !prev.showPassword,
+                            }))
+                          }
+                          className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-white"
+                        >
+                          {formState.showPassword ? (
+                            <EyeOff className="h-5 w-5" />
+                          ) : (
+                            <Eye className="h-5 w-5" />
+                          )}
+                        </button>
+                      </div>
+                      {formState.errors.password && (
+                        <p className="mt-2 flex items-center gap-2 text-sm text-red-400">
+                          <AlertCircle className="h-4 w-4" />
+                          {formState.errors.password}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="mb-2 block text-sm font-medium text-slate-200">
+                        Confirm Password
+                      </label>
+                      <div className="relative">
+                        <Lock className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+                        <input
+                          type={
+                            formState.showConfirmPassword ? "text" : "password"
+                          }
+                          name="confirmPassword"
+                          value={formData.confirmPassword}
+                          onChange={handleInputChange}
+                          placeholder="Confirm your password"
+                          className={`w-full rounded-2xl border bg-white/5 py-3.5 pl-12 pr-14 text-white placeholder:text-slate-500 outline-none transition duration-300 ${
+                            formState.errors.confirmPassword
+                              ? "border-red-500/70 focus:ring-2 focus:ring-red-500/30"
+                              : "border-white/10 focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20"
+                          }`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setFormState((prev) => ({
+                              ...prev,
+                              showConfirmPassword: !prev.showConfirmPassword,
+                            }))
+                          }
+                          className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-white"
+                        >
+                          {formState.showConfirmPassword ? (
+                            <EyeOff className="h-5 w-5" />
+                          ) : (
+                            <Eye className="h-5 w-5" />
+                          )}
+                        </button>
+                      </div>
+                      {formState.errors.confirmPassword && (
+                        <p className="mt-2 flex items-center gap-2 text-sm text-red-400">
+                          <AlertCircle className="h-4 w-4" />
+                          {formState.errors.confirmPassword}
+                        </p>
+                      )}
+                    </div>
                   </div>
 
                   <div>
@@ -503,57 +696,6 @@ const SignUp = () => {
                   </div>
 
                   <div>
-                    <label className="mb-3 block text-sm font-medium text-slate-200">
-                      I am a
-                    </label>
-
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <button
-                        type="button"
-                        onClick={() => handleRoleSelect("jobseeker")}
-                        className={`rounded-2xl border p-4 text-left transition ${
-                          formData.role === "jobseeker"
-                            ? "border-cyan-400 bg-cyan-400/10"
-                            : "border-white/10 bg-white/5 hover:bg-white/10"
-                        }`}
-                      >
-                        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-white/10">
-                          <Briefcase className="h-5 w-5" />
-                        </div>
-                        <h3 className="font-semibold text-white">Job Seeker</h3>
-                        <p className="mt-1 text-sm text-slate-400">
-                          Looking for opportunities
-                        </p>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleRoleSelect("employer")}
-                        className={`rounded-2xl border p-4 text-left transition ${
-                          formData.role === "employer"
-                            ? "border-fuchsia-400 bg-fuchsia-400/10"
-                            : "border-white/10 bg-white/5 hover:bg-white/10"
-                        }`}
-                      >
-                        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-white/10">
-                          <Building2 className="h-5 w-5" />
-                        </div>
-                        <h3 className="font-semibold text-white">Employer</h3>
-                        <p className="mt-1 text-sm text-slate-400">
-                          Hiring talent
-                        </p>
-                      </button>
-                    </div>
-
-                    {formState.errors.role && (
-                      <p className="mt-2 flex items-center gap-2 text-sm text-red-400">
-                        <AlertCircle className="h-4 w-4" />
-                        {formState.errors.role}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
                     <label className="flex items-start gap-3 text-sm text-slate-300">
                       <input
                         type="checkbox"
@@ -598,6 +740,28 @@ const SignUp = () => {
                       "Create Account"
                     )}
                   </motion.button>
+
+                  <div className="flex items-center gap-4">
+                    <div className="h-px flex-1 bg-white/10" />
+                    <span className="text-sm text-slate-500">OR</span>
+                    <div className="h-px flex-1 bg-white/10" />
+                  </div>
+
+                  <div>
+                    <p className="mb-3 text-center text-sm text-slate-400">
+                      Continue with Google as{" "}
+                      <span className="font-semibold text-cyan-300">
+                        {formData.role === "employer"
+                          ? "an employer"
+                          : "a job seeker"}
+                      </span>
+                    </p>
+                    <GoogleAuthButton
+                      onSuccess={handleGoogleSignUp}
+                      disabled={formState.googleLoading}
+                      text="signup_with"
+                    />
+                  </div>
                 </form>
 
                 <p className="mt-8 text-center text-sm text-slate-400">

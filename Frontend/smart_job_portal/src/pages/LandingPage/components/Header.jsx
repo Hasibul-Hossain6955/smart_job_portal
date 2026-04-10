@@ -2,37 +2,30 @@ import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   BriefcaseBusiness,
-  Moon,
-  Sun,
   LogOut,
   Menu,
   X,
   User,
   ChevronDown,
   LayoutDashboard,
-  Briefcase,
+  Info,
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useAuth } from "../../../context/AuthContext";
-import { getDashboardRouteByRole } from "../../../utils/helper";
+import {
+  getDashboardRouteByRole,
+  getProfileRouteByRole,
+} from "../../../utils/helper";
+import JobseekerNotifications from "../../../components/JobseekerNotifications";
 
 const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, isAuthenticated, logout } = useAuth();
 
-  const [darkMode, setDarkMode] = useState(() => {
-    return localStorage.getItem("theme") === "dark";
-  });
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle("dark", darkMode);
-    localStorage.setItem("theme", darkMode ? "dark" : "light");
-  }, [darkMode]);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -47,6 +40,14 @@ const Header = () => {
     });
   };
 
+  const goToAbout = () => {
+    navigate("/about");
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  };
+
   const handleLogout = () => {
     logout();
     toast.success("Logged out successfully");
@@ -55,58 +56,43 @@ const Header = () => {
     setMobileOpen(false);
   };
 
-  const handleEmployersClick = () => {
-    if (!isAuthenticated) {
-      toast("Please login as employer to access employer features");
-      navigate("/login");
-      return;
-    }
-
-    if (user?.role === "employer") {
-      navigate("/employer-dashboard");
-      return;
-    }
-
-    toast.error("This section is only for employers");
-    navigate("/profile");
-  };
-
   const navItems = [
+    {
+      label: "Home",
+      path: "/",
+      onClick: goToTopAndHome,
+    },
     {
       label: "Find Jobs",
       path: "/find-jobs",
       onClick: () => navigate("/find-jobs"),
     },
     {
-      label: "For Employers",
-      path: "/for-employers",
-      onClick: handleEmployersClick,
+      label: "About",
+      path: "/about",
+      onClick: goToAbout,
     },
   ];
 
   const isActive = (path) => {
+    if (path === "/") return location.pathname === "/";
     if (path === "/find-jobs") return location.pathname === "/find-jobs";
-    if (path === "/for-employers")
-      return (
-        location.pathname === "/employer-dashboard" ||
-        location.pathname === "/post-job"
-      );
+    if (path === "/about") return location.pathname === "/about";
     return false;
   };
 
   const userInitial = user?.name?.charAt(0)?.toUpperCase() || "U";
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white/80 backdrop-blur-xl shadow-sm transition-all duration-300 dark:border-gray-800 dark:bg-gray-950/80">
+    <header className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white/80 shadow-sm backdrop-blur-xl transition-all duration-300 dark:border-gray-800 dark:bg-gray-950/80">
       <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-4">
-          {/* Logo */}
           <motion.button
             initial={{ opacity: 0, x: -25 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.4 }}
             onClick={goToTopAndHome}
-            className="flex items-center gap-3 cursor-pointer"
+            className="flex cursor-pointer items-center gap-3"
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600 shadow-md">
               <BriefcaseBusiness className="h-6 w-6 text-white" />
@@ -122,7 +108,6 @@ const Header = () => {
             </div>
           </motion.button>
 
-          {/* Desktop Nav */}
           <nav className="hidden items-center gap-3 lg:flex">
             {navItems.map((item) => (
               <button
@@ -139,21 +124,17 @@ const Header = () => {
             ))}
           </nav>
 
-          {/* Right Actions */}
           <div className="flex items-center gap-3">
-            <button
-              onClick={() => setDarkMode((prev) => !prev)}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-gray-300 bg-white shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-900"
-            >
-              {darkMode ? (
-                <Sun className="h-5 w-5 text-yellow-400" />
-              ) : (
-                <Moon className="h-5 w-5 text-gray-700 dark:text-gray-200" />
-              )}
-            </button>
+            {isAuthenticated && user?.role === "jobseeker" && (
+              <div className="md:hidden">
+                <JobseekerNotifications compact />
+              </div>
+            )}
 
             {isAuthenticated ? (
               <div className="hidden items-center gap-3 md:flex">
+                {user?.role === "jobseeker" && <JobseekerNotifications />}
+
                 <motion.button
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.96 }}
@@ -172,7 +153,7 @@ const Header = () => {
                       <img
                         src={user.profilePhoto}
                         alt={user?.name || "User"}
-                        className="h-10 w-10 rounded-full object-cover border border-gray-200 dark:border-gray-700"
+                        className="h-10 w-10 rounded-full border border-gray-200 object-cover dark:border-gray-700"
                       />
                     ) : (
                       <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-blue-600 to-purple-600 text-sm font-bold text-white">
@@ -212,24 +193,13 @@ const Header = () => {
 
                         <button
                           onClick={() => {
-                            navigate("/profile");
+                            navigate(getProfileRouteByRole(user?.role));
                             setProfileOpen(false);
                           }}
                           className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-800"
                         >
                           <User className="h-4 w-4" />
                           Profile
-                        </button>
-
-                        <button
-                          onClick={() => {
-                            navigate(getDashboardRouteByRole(user?.role));
-                            setProfileOpen(false);
-                          }}
-                          className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-800"
-                        >
-                          <LayoutDashboard className="h-4 w-4" />
-                          Dashboard
                         </button>
 
                         <button
@@ -262,7 +232,6 @@ const Header = () => {
               </div>
             )}
 
-            {/* Mobile toggle */}
             <button
               onClick={() => setMobileOpen((prev) => !prev)}
               className="flex h-11 w-11 items-center justify-center rounded-xl border border-gray-300 bg-white transition hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800 lg:hidden"
@@ -276,7 +245,6 @@ const Header = () => {
           </div>
         </div>
 
-        {/* Mobile menu */}
         <AnimatePresence>
           {mobileOpen && (
             <motion.div
@@ -326,10 +294,11 @@ const Header = () => {
                 </button>
 
                 <button
-                  onClick={handleEmployersClick}
-                  className="rounded-xl px-4 py-3 text-left text-sm font-medium text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
+                  onClick={goToAbout}
+                  className="flex items-center gap-2 rounded-xl px-4 py-3 text-left text-sm font-medium text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
                 >
-                  For Employers
+                  <Info className="h-4 w-4" />
+                  About Us
                 </button>
 
                 {isAuthenticated ? (
@@ -345,7 +314,7 @@ const Header = () => {
                     </button>
 
                     <button
-                      onClick={() => navigate("/profile")}
+                      onClick={() => navigate(getProfileRouteByRole(user?.role))}
                       className="mt-2 flex items-center gap-2 rounded-xl border border-gray-300 px-4 py-3 text-sm font-medium text-gray-700 dark:border-gray-700 dark:text-gray-200"
                     >
                       <User className="h-4 w-4" />

@@ -20,7 +20,7 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(() => localStorage.getItem("token") || "");
   const [loading, setLoading] = useState(true);
 
-  const persistAuth = (userData) => {
+  const persistAuth = useCallback((userData) => {
     const authToken = userData?.token || "";
 
     setUser(userData);
@@ -28,14 +28,14 @@ export const AuthProvider = ({ children }) => {
 
     localStorage.setItem("user", JSON.stringify(userData));
     localStorage.setItem("token", authToken);
-  };
+  }, []);
 
-  const clearAuth = () => {
+  const clearAuth = useCallback(() => {
     setUser(null);
     setToken("");
     localStorage.removeItem("user");
     localStorage.removeItem("token");
-  };
+  }, []);
 
   const fetchMe = useCallback(async () => {
     try {
@@ -56,21 +56,27 @@ export const AuthProvider = ({ children }) => {
       clearAuth();
       return null;
     }
-  }, []);
+  }, [clearAuth]);
 
-  const login = async (payload) => {
+  const login = useCallback(async (payload) => {
     const res = await axiosInstance.post(API_PATHS.AUTH.LOGIN, payload);
     persistAuth(res.data);
     return res.data;
-  };
+  }, [persistAuth]);
 
-  const register = async (payload) => {
+  const register = useCallback(async (payload) => {
     const res = await axiosInstance.post(API_PATHS.AUTH.REGISTER, payload);
     persistAuth(res.data);
     return res.data;
-  };
+  }, [persistAuth]);
 
-  const updateProfile = async (payload) => {
+  const loginWithGoogle = useCallback(async (payload) => {
+    const res = await axiosInstance.post(API_PATHS.AUTH.GOOGLE, payload);
+    persistAuth(res.data);
+    return res.data;
+  }, [persistAuth]);
+
+  const updateProfile = useCallback(async (payload) => {
     const res = await axiosInstance.put(API_PATHS.AUTH.UPDATE_PROFILE, payload);
 
     const updatedUser = {
@@ -82,11 +88,11 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem("user", JSON.stringify(updatedUser));
 
     return updatedUser;
-  };
+  }, [token]);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     clearAuth();
-  };
+  }, [clearAuth]);
 
   useEffect(() => {
     const initAuth = async () => {
@@ -112,12 +118,23 @@ export const AuthProvider = ({ children }) => {
       isAuthenticated: !!token,
       login,
       register,
+      loginWithGoogle,
       logout,
       fetchMe,
       updateProfile,
       setUser,
     }),
-    [user, token, loading, fetchMe],
+    [
+      user,
+      token,
+      loading,
+      login,
+      register,
+      loginWithGoogle,
+      logout,
+      fetchMe,
+      updateProfile,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

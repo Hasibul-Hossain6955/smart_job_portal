@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from "react";
+import React, { Suspense, lazy, useEffect } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -8,8 +8,11 @@ import {
 import { Toaster } from "react-hot-toast";
 
 import ProtectedRoute from "./routes/ProtectedRoute";
+import { useAuth } from "./context/AuthContext";
 
 const LandingPage = lazy(() => import("./pages/LandingPage/LandingPage"));
+const AboutUs = lazy(() => import("./pages/About/AboutUs"));
+const ContactUs = lazy(() => import("./pages/Contact/ContactUs"));
 const SignUp = lazy(() => import("./pages/Auth/SignUp"));
 const Login = lazy(() => import("./pages/Auth/Login"));
 
@@ -21,9 +24,6 @@ const SavedJobs = lazy(() => import("./pages/JobSeeker/SavedJobs"));
 const UserProfile = lazy(() => import("./pages/JobSeeker/UserProfile"));
 const EditUserProfile = lazy(() => import("./pages/JobSeeker/EditUserProfile"));
 
-const EmployerDashboard = lazy(
-  () => import("./pages/Employer/EmployerDashboard"),
-);
 const JobPostingForm = lazy(() => import("./pages/Employer/JobPostingForm"));
 const ManageJobs = lazy(() => import("./pages/Employer/ManageJobs"));
 const ApplicationViewer = lazy(
@@ -49,26 +49,67 @@ const PageLoader = () => (
   </div>
 );
 
+const ProfileRoute = () => {
+  const { user } = useAuth();
+
+  if (user?.role === "employer") {
+    return <Navigate to="/company-profile" replace />;
+  }
+
+  return <UserProfile />;
+};
+
+const EditProfileRoute = () => {
+  const { user } = useAuth();
+
+  if (user?.role === "employer") {
+    return <Navigate to="/edit-employer-profile" replace />;
+  }
+
+  return <EditUserProfile />;
+};
+
 const App = () => {
+  useEffect(() => {
+    const savedTheme = localStorage.getItem("theme");
+    const prefersDark =
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+    document.documentElement.classList.toggle(
+      "dark",
+      savedTheme ? savedTheme === "dark" : prefersDark,
+    );
+  }, []);
+
   return (
     <Router>
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/about" element={<AboutUs />} />
+          <Route path="/contact-us" element={<ContactUs />} />
           <Route path="/signup" element={<SignUp />} />
           <Route path="/login" element={<Login />} />
 
           <Route path="/find-jobs" element={<JobSeekerDashboard />} />
           <Route path="/job/:jobId" element={<JobDetails />} />
 
-          <Route element={<ProtectedRoute />}>
+          <Route element={<ProtectedRoute requiredRole="jobseeker" />}>
             <Route path="/saved-jobs" element={<SavedJobs />} />
-            <Route path="/profile" element={<UserProfile />} />
-            <Route path="/edit-profile" element={<EditUserProfile />} />
+          </Route>
+
+          <Route element={<ProtectedRoute />}>
+            <Route path="/profile" element={<ProfileRoute />} />
+            <Route path="/edit-profile" element={<EditProfileRoute />} />
           </Route>
 
           <Route element={<ProtectedRoute requiredRole="employer" />}>
-            <Route path="/employer-dashboard" element={<EmployerDashboard />} />
+            <Route
+              path="/employer-dashboard"
+              element={<Navigate to="/company-profile" replace />}
+            />
             <Route path="/post-job" element={<JobPostingForm />} />
             <Route path="/manage-jobs" element={<ManageJobs />} />
             <Route path="/applicants" element={<ApplicationViewer />} />
@@ -90,10 +131,11 @@ const App = () => {
           style: {
             fontSize: "13px",
             borderRadius: "16px",
-            border: "1px solid rgba(148,163,184,0.15)",
+            border: "1px solid var(--border-soft)",
             backdropFilter: "blur(14px)",
-            background: "rgba(15,23,42,0.92)",
-            color: "#fff",
+            background: "var(--surface-1)",
+            color: "var(--text-main)",
+            boxShadow: "var(--shadow-soft)",
           },
         }}
       />

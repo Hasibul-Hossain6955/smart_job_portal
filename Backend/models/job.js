@@ -32,11 +32,31 @@ const jobSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    experienceLevel: {
+      type: String,
+      enum: ["Entry Level", "Mid Level", "Senior Level", "Lead", "Any Level"],
+      default: "Any Level",
+    },
+    openings: {
+      type: Number,
+      default: 1,
+      min: 1,
+    },
+    applicationDeadline: {
+      type: Date,
+      default: null,
+    },
     description: {
       type: String,
       required: true,
       trim: true,
     },
+    skills: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
     requirements: [
       {
         type: String,
@@ -49,6 +69,17 @@ const jobSchema = new mongoose.Schema(
         trim: true,
       },
     ],
+    benefits: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
+    status: {
+      type: String,
+      enum: ["active", "closed", "draft"],
+      default: "active",
+    },
     employer: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

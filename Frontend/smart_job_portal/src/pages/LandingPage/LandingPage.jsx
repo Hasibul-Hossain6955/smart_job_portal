@@ -11,7 +11,7 @@ const LandingPage = () => {
   return (
     <div className="min-h-screen bg-[var(--page-bg)] text-[var(--text-main)] transition-colors duration-300">
       <Header />
-      <main>
+      <main className="overflow-hidden">
         <Hero />
         <TrustedCompanies />
         <FeaturedJobs />

@@ -20,7 +20,7 @@ const ProtectedRoute = ({ requiredRole }) => {
 
   if (requiredRole && user?.role !== requiredRole) {
     if (user?.role === "employer") {
-      return <Navigate to="/employer-dashboard" replace />;
+      return <Navigate to="/company-profile" replace />;
     }
 
     return <Navigate to="/profile" replace />;

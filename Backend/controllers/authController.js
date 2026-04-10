@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+const https = require("https");
 const User = require("../models/User");
 
 const generateToken = (id) => {
@@ -8,20 +9,86 @@ const generateToken = (id) => {
 };
 
 const buildUserResponse = (user, includeToken = true) => {
-  return {
+  const response = {
     _id: user._id,
     name: user.name,
     email: user.email,
     role: user.role,
     avatar: user.avatar || "",
-    resume: user.resume || "",
     companyName: user.companyName || "",
     companyDescription: user.companyDescription || "",
     companyLogo: user.companyLogo || "",
     location: user.location || "",
     bio: user.bio || "",
+    authProvider: user.authProvider || "local",
+    emailVerified: !!user.emailVerified,
     ...(includeToken ? { token: generateToken(user._id) } : {}),
   };
+
+  if (user.role === "jobseeker") {
+    response.resume = user.resume || "";
+  }
+
+  return response;
+};
+
+const validRoles = ["jobseeker", "employer"];
+
+const verifyGoogleIdToken = (idToken) => {
+  const googleClientId = process.env.GOOGLE_CLIENT_ID;
+
+  if (!googleClientId) {
+    const error = new Error("Google login is not configured on the server");
+    error.statusCode = 500;
+    throw error;
+  }
+
+  const url = `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(
+    idToken,
+  )}`;
+
+  return new Promise((resolve, reject) => {
+    https
+      .get(url, (response) => {
+        let body = "";
+
+        response.on("data", (chunk) => {
+          body += chunk;
+        });
+
+        response.on("end", () => {
+          try {
+            const payload = JSON.parse(body);
+
+            if (response.statusCode !== 200) {
+              const error = new Error(payload.error_description || "Invalid Google token");
+              error.statusCode = 401;
+              reject(error);
+              return;
+            }
+
+            if (payload.aud !== googleClientId) {
+              const error = new Error("Google token audience does not match this app");
+              error.statusCode = 401;
+              reject(error);
+              return;
+            }
+
+            if (payload.email_verified !== "true" && payload.email_verified !== true) {
+              const error = new Error("Google email is not verified");
+              error.statusCode = 401;
+              reject(error);
+              return;
+            }
+
+            resolve(payload);
+          } catch (error) {
+            reject(error);
+          }
+        });
+      })
+      .on("error", reject);
+  });
 };
 
 // @desc Register user
@@ -51,7 +118,7 @@ exports.register = async (req, res) => {
         .json({ message: "Please fill all required fields" });
     }
 
-    if (!["jobseeker", "employer"].includes(role)) {
+    if (!validRoles.includes(role)) {
       return res.status(400).json({ message: "Invalid role selected" });
     }
 
@@ -66,6 +133,7 @@ exports.register = async (req, res) => {
       email: trimmedEmail,
       password,
       role,
+      authProvider: "local",
       avatar: avatar || "",
       location: location?.trim() || "",
       bio: bio?.trim() || "",
@@ -82,6 +150,75 @@ exports.register = async (req, res) => {
     return res.status(201).json(buildUserResponse(user, true));
   } catch (err) {
     return res.status(500).json({ message: err.message });
+  }
+};
+
+// @desc Sign in or sign up with Google
+// @route POST /api/auth/google
+// @access Public
+exports.googleAuth = async (req, res) => {
+  try {
+    const { credential, role } = req.body;
+
+    if (!credential) {
+      return res.status(400).json({ message: "Google credential is required" });
+    }
+
+    const selectedRole = validRoles.includes(role) ? role : "jobseeker";
+    const googleUser = await verifyGoogleIdToken(credential);
+    const email = googleUser.email?.trim().toLowerCase();
+
+    if (!email) {
+      return res.status(400).json({ message: "Google account email is missing" });
+    }
+
+    let user = await User.findOne({
+      $or: [{ email }, { googleId: googleUser.sub }],
+    });
+
+    if (user) {
+      let changed = false;
+
+      if (!user.googleId) {
+        user.googleId = googleUser.sub;
+        changed = true;
+      }
+
+      if (user.authProvider !== "google") {
+        user.authProvider = user.password ? "local" : "google";
+        changed = true;
+      }
+
+      if (!user.emailVerified) {
+        user.emailVerified = true;
+        changed = true;
+      }
+
+      if (!user.avatar && googleUser.picture) {
+        user.avatar = googleUser.picture;
+        changed = true;
+      }
+
+      if (changed) {
+        await user.save();
+      }
+
+      return res.status(200).json(buildUserResponse(user, true));
+    }
+
+    user = await User.create({
+      name: googleUser.name || email.split("@")[0],
+      email,
+      role: selectedRole,
+      authProvider: "google",
+      googleId: googleUser.sub,
+      emailVerified: true,
+      avatar: googleUser.picture || "",
+    });
+
+    return res.status(201).json(buildUserResponse(user, true));
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({ message: err.message });
   }
 };
 
@@ -155,7 +292,9 @@ exports.updateProfile = async (req, res) => {
     user.avatar = avatar ?? user.avatar;
     user.location = location?.trim() ?? user.location;
     user.bio = bio?.trim() ?? user.bio;
-    user.resume = resume ?? user.resume;
+    if (user.role === "jobseeker") {
+      user.resume = resume ?? user.resume;
+    }
 
     if (user.role === "employer") {
       user.companyName = companyName?.trim() ?? user.companyName;

@@ -9,6 +9,19 @@
 }
 
 @layer base {
+  :root {
+    --page-bg: linear-gradient(180deg, #f8fbff 0%, #eef4ff 46%, #f8fafc 100%);
+    --page-bg-solid: #f8fafc;
+    --text-main: #0f172a;
+    --text-soft: #475569;
+    --text-faint: #64748b;
+    --surface-1: rgba(255, 255, 255, 0.82);
+    --surface-2: rgba(255, 255, 255, 0.68);
+    --surface-3: rgba(241, 245, 249, 0.82);
+    --border-soft: rgba(148, 163, 184, 0.22);
+    --shadow-soft: 0 30px 80px rgba(15, 23, 42, 0.08);
+  }
+
   html {
     font-family: var(--font-display);
     scroll-behavior: smooth;
@@ -16,14 +29,23 @@
 
   body {
     overflow-x: hidden;
-    color: #0f172a;
-    background: #f8fafc;
+    color: var(--text-main);
+    background: var(--page-bg-solid);
+    background-image: var(--page-bg);
     transition: background 0.3s ease, color 0.3s ease;
   }
 
-  html.dark body {
-    color: #f8fafc;
-    background: #020617;
+  html.dark {
+    --page-bg: linear-gradient(180deg, #020617 0%, #0b1120 42%, #111827 100%);
+    --page-bg-solid: #020617;
+    --text-main: #f8fafc;
+    --text-soft: #cbd5e1;
+    --text-faint: #94a3b8;
+    --surface-1: rgba(15, 23, 42, 0.78);
+    --surface-2: rgba(15, 23, 42, 0.58);
+    --surface-3: rgba(2, 6, 23, 0.58);
+    --border-soft: rgba(255, 255, 255, 0.1);
+    --shadow-soft: 0 30px 80px rgba(0, 0, 0, 0.35);
   }
 
   * {
@@ -33,5 +55,44 @@
   img {
     max-width: 100%;
     display: block;
+  }
+}
+
+@layer utilities {
+  .theme-page {
+    background: var(--page-bg);
+    color: var(--text-main);
+  }
+
+  .theme-page-solid {
+    background-color: var(--page-bg-solid);
+    color: var(--text-main);
+  }
+
+  .theme-panel {
+    background: var(--surface-1);
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(18px);
+  }
+
+  .theme-panel-soft {
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    backdrop-filter: blur(16px);
+  }
+
+  .theme-panel-muted {
+    background: var(--surface-3);
+    border: 1px solid var(--border-soft);
+    backdrop-filter: blur(14px);
+  }
+
+  .theme-text-soft {
+    color: var(--text-soft);
+  }
+
+  .theme-text-faint {
+    color: var(--text-faint);
   }
 }

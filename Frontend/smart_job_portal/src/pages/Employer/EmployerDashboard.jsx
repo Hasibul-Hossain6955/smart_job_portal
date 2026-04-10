@@ -26,6 +26,7 @@ import { API_PATHS } from "../../utils/apiPath";
 import { useAuth } from "../../context/AuthContext";
 import toast from "react-hot-toast";
 import { getErrorMessage } from "../../utils/helper";
+import { formatSalary } from "../../utils/formatSalary";
 
 const cardClass =
   "rounded-[30px] border border-white/10 bg-white/5 shadow-2xl backdrop-blur-xl";
@@ -507,7 +508,7 @@ const EmployerDashboard = () => {
 
                           <div className="flex items-center gap-2">
                             <Wallet className="h-4 w-4 text-amber-300" />
-                            <span>{job.salary}</span>
+                            <span>{formatSalary(job.salary)}</span>
                           </div>
                         </div>
 

@@ -12,9 +12,14 @@ const createJob = async (req, res) => {
       category,
       jobType,
       salary,
+      experienceLevel,
+      openings,
+      applicationDeadline,
       description,
+      skills,
       requirements,
       responsibilities,
+      benefits,
     } = req.body;
 
     // Basic validation
@@ -40,9 +45,14 @@ const createJob = async (req, res) => {
       category,
       jobType,
       salary,
+      experienceLevel: experienceLevel || "Any Level",
+      openings: Number(openings) > 0 ? Number(openings) : 1,
+      applicationDeadline: applicationDeadline || null,
       description,
+      skills: Array.isArray(skills) ? skills : [],
       requirements: Array.isArray(requirements) ? requirements : [],
       responsibilities: Array.isArray(responsibilities) ? responsibilities : [],
+      benefits: Array.isArray(benefits) ? benefits : [],
       employer: req.user._id, // logged in employer id
     });
 
@@ -171,6 +181,18 @@ const updateJob = async (req, res) => {
       !Array.isArray(req.body.responsibilities)
     ) {
       updatedData.responsibilities = [];
+    }
+
+    if (req.body.skills && !Array.isArray(req.body.skills)) {
+      updatedData.skills = [];
+    }
+
+    if (req.body.benefits && !Array.isArray(req.body.benefits)) {
+      updatedData.benefits = [];
+    }
+
+    if (req.body.openings !== undefined) {
+      updatedData.openings = Number(req.body.openings) > 0 ? Number(req.body.openings) : 1;
     }
 
     job = await Job.findByIdAndUpdate(req.params.id, updatedData, {

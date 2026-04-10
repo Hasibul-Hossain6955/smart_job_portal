@@ -136,7 +136,7 @@ const EditProfileDetails = () => {
       await fetchMe();
 
       toast.success("Profile updated successfully");
-      navigate("/employer-dashboard");
+      navigate("/company-profile");
     } catch (error) {
       console.error("PROFILE UPDATE ERROR:", error);
       toast.error(getErrorMessage(error, "Failed to update profile"));

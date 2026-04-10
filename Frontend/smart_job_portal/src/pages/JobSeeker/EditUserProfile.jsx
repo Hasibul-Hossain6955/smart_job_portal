@@ -135,12 +135,12 @@ const EditUserProfile = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white relative overflow-hidden">
+    <div className="relative min-h-screen overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white">
       <div className="absolute inset-0">
         <div className="absolute -top-24 -left-20 h-72 w-72 rounded-full bg-cyan-500/20 blur-3xl" />
         <div className="absolute top-1/3 -right-20 h-80 w-80 rounded-full bg-fuchsia-500/20 blur-3xl" />
         <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-blue-500/10 blur-3xl" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:40px_40px]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(15,23,42,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.05)_1px,transparent_1px)] bg-[size:40px_40px] dark:bg-[linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)]" />
       </div>
 
       <div className="relative z-20">
@@ -155,7 +155,7 @@ const EditUserProfile = () => {
         >
           <button
             onClick={() => navigate("/profile")}
-            className="mb-6 inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-slate-200 hover:bg-white/10"
+            className="mb-6 inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Profile
@@ -163,7 +163,7 @@ const EditUserProfile = () => {
 
           <div className="mb-8">
             <h1 className="text-4xl font-bold">Edit Profile</h1>
-            <p className="mt-3 text-slate-400 max-w-2xl">
+            <p className="mt-3 max-w-2xl text-slate-500 dark:text-slate-400">
               Update your personal details, upload a profile photo, and add your
               PDF resume. All changes will be saved to the database.
             </p>
@@ -171,15 +171,15 @@ const EditUserProfile = () => {
 
           <form
             onSubmit={handleSubmit}
-            className="rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl p-6 sm:p-8 shadow-2xl space-y-8"
+            className="space-y-8 rounded-3xl border border-slate-200/70 bg-white/85 p-6 shadow-xl shadow-slate-200/40 backdrop-blur-xl dark:border-white/10 dark:bg-white/5 dark:shadow-none sm:p-8"
           >
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               <div className="lg:col-span-1">
-                <div className="rounded-3xl border border-white/10 bg-white/5 p-6">
+                <div className="rounded-3xl border border-slate-200/70 bg-slate-50 p-6 dark:border-white/10 dark:bg-white/5">
                   <h2 className="text-xl font-semibold mb-5">Profile Photo</h2>
 
                   <div className="flex flex-col items-center text-center">
-                    <div className="h-32 w-32 rounded-full overflow-hidden border-4 border-cyan-400/30 bg-white/10 flex items-center justify-center">
+                    <div className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-4 border-cyan-400/30 bg-white dark:bg-white/10">
                       {previewImage ? (
                         <img
                           src={previewImage}
@@ -187,7 +187,7 @@ const EditUserProfile = () => {
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <ImageIcon className="h-12 w-12 text-slate-400" />
+                        <ImageIcon className="h-12 w-12 text-slate-500 dark:text-slate-400" />
                       )}
                     </div>
 
@@ -217,7 +217,7 @@ const EditUserProfile = () => {
                       )}
                     </button>
 
-                    <p className="mt-3 text-xs text-slate-400">
+                    <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
                       JPG, PNG, WEBP up to 5MB
                     </p>
                   </div>
@@ -227,7 +227,7 @@ const EditUserProfile = () => {
               <div className="lg:col-span-2 space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-slate-200">
+                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">
                       Full Name
                     </label>
                     <div className="relative">
@@ -238,13 +238,13 @@ const EditUserProfile = () => {
                         value={formData.name}
                         onChange={handleChange}
                         placeholder="Enter your full name"
-                        className="w-full rounded-2xl border border-white/10 bg-white/5 py-3.5 pl-12 pr-4 text-white placeholder:text-slate-500 outline-none focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20"
+                        className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-4 text-slate-900 placeholder:text-slate-400 outline-none focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20 dark:border-white/10 dark:bg-white/5 dark:text-white dark:placeholder:text-slate-500"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-slate-200">
+                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">
                       Location
                     </label>
                     <div className="relative">
@@ -255,14 +255,14 @@ const EditUserProfile = () => {
                         value={formData.location}
                         onChange={handleChange}
                         placeholder="Enter your location"
-                        className="w-full rounded-2xl border border-white/10 bg-white/5 py-3.5 pl-12 pr-4 text-white placeholder:text-slate-500 outline-none focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20"
+                        className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-4 text-slate-900 placeholder:text-slate-400 outline-none focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20 dark:border-white/10 dark:bg-white/5 dark:text-white dark:placeholder:text-slate-500"
                       />
                     </div>
                   </div>
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-slate-200">
+                  <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">
                     Bio
                   </label>
                   <div className="relative">
@@ -273,16 +273,16 @@ const EditUserProfile = () => {
                       onChange={handleChange}
                       rows="6"
                       placeholder="Write something about yourself, your skills, and your career goals"
-                      className="w-full rounded-2xl border border-white/10 bg-white/5 py-3.5 pl-12 pr-4 text-white placeholder:text-slate-500 outline-none focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20"
+                      className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-4 text-slate-900 placeholder:text-slate-400 outline-none focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20 dark:border-white/10 dark:bg-white/5 dark:text-white dark:placeholder:text-slate-500"
                     />
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
+                <div className="rounded-2xl border border-slate-200/70 bg-slate-50 p-5 dark:border-white/10 dark:bg-white/5">
                   <div className="flex items-center justify-between gap-4 flex-wrap">
                     <div>
                       <h3 className="text-lg font-semibold">Resume PDF</h3>
-                      <p className="mt-1 text-sm text-slate-400">
+                      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                         Upload your resume as a PDF file
                       </p>
                     </div>
@@ -298,7 +298,7 @@ const EditUserProfile = () => {
                     <button
                       type="button"
                       onClick={() => resumeInputRef.current?.click()}
-                      className="inline-flex items-center gap-2 rounded-2xl border border-cyan-400/20 bg-cyan-400/10 px-4 py-2.5 text-sm font-medium text-cyan-300 hover:bg-cyan-400/15"
+                      className="inline-flex items-center gap-2 rounded-2xl border border-cyan-400/20 bg-cyan-400/10 px-4 py-2.5 text-sm font-medium text-cyan-700 hover:bg-cyan-400/15 dark:text-cyan-300"
                     >
                       {uploadingResume ? (
                         <>
@@ -316,12 +316,12 @@ const EditUserProfile = () => {
 
                   <div className="mt-4 rounded-2xl border border-dashed border-cyan-400/30 bg-cyan-500/5 p-4">
                     {resumeName ? (
-                      <div className="flex items-center gap-3 text-slate-200">
-                        <FileBadge className="h-5 w-5 text-cyan-300" />
+                      <div className="flex items-center gap-3 text-slate-700 dark:text-slate-200">
+                        <FileBadge className="h-5 w-5 text-cyan-600 dark:text-cyan-300" />
                         <span className="break-all">{resumeName}</span>
                       </div>
                     ) : (
-                      <p className="text-slate-400">No resume selected yet.</p>
+                      <p className="text-slate-500 dark:text-slate-400">No resume selected yet.</p>
                     )}
                   </div>
                 </div>
@@ -332,7 +332,7 @@ const EditUserProfile = () => {
               <button
                 type="button"
                 onClick={() => navigate("/profile")}
-                className="rounded-2xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-medium text-slate-200 hover:bg-white/10"
+                className="rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
               >
                 Cancel
               </button>

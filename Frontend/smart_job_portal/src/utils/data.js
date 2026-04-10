@@ -9,7 +9,6 @@ import {
   Award,
   Briefcase,
   Building2,
-  LayoutDashboard,
   Plus,
 } from "lucide-react";
 
@@ -70,9 +69,9 @@ export const employerFeatures = [
 // Navigation items configuration
 export const NAVIGATION_MENU = [
   {
-    id: "employer-dashboard",
-    name: "Dashboard",
-    icon: LayoutDashboard,
+    id: "company-profile",
+    name: "Company Profile",
+    icon: Building2,
   },
   {
     id: "post-job",
@@ -83,11 +82,6 @@ export const NAVIGATION_MENU = [
     id: "manage-jobs",
     name: "Manage Jobs",
     icon: Briefcase,
-  },
-  {
-    id: "company-profile",
-    name: "Company Profile",
-    icon: Building2,
   },
 ];
 

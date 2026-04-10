@@ -19,7 +19,7 @@ const JobStepIndicator = ({ currentStep }) => {
                 ? "border-cyan-400/40 bg-cyan-500/10 shadow-[0_0_30px_rgba(34,211,238,0.08)]"
                 : isCompleted
                   ? "border-fuchsia-400/20 bg-fuchsia-500/5"
-                  : "border-white/10 bg-white/5"
+                  : "border-slate-200/70 bg-white/85 dark:border-white/10 dark:bg-white/5"
             }`}
           >
             <div className="absolute inset-0 bg-gradient-to-br from-white/[0.03] to-transparent" />
@@ -30,16 +30,16 @@ const JobStepIndicator = ({ currentStep }) => {
                   isCompleted
                     ? "bg-gradient-to-r from-cyan-400 via-blue-500 to-fuchsia-500 text-white"
                     : isActive
-                      ? "bg-cyan-400/15 text-cyan-200 ring-1 ring-cyan-400/20"
-                      : "bg-white/10 text-slate-300"
+                      ? "bg-cyan-400/15 text-cyan-700 ring-1 ring-cyan-400/20 dark:text-cyan-200"
+                      : "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300"
                 }`}
               >
                 {isCompleted ? <Check className="h-4 w-4" /> : stepNumber}
               </div>
 
               <div>
-                <p className="text-sm font-semibold text-white">{step}</p>
-                <p className="text-xs text-slate-400">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">{step}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {isCompleted
                     ? "Completed"
                     : isActive

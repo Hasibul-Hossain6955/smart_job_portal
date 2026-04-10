@@ -1,36 +1,76 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { TrendingUp, Users, Briefcase, Target } from "lucide-react";
+import {
+  TrendingUp,
+  Users,
+  Briefcase,
+  Target,
+  Building2,
+  Radio,
+  RefreshCw,
+} from "lucide-react";
+import useLiveAnalytics from "../../../hooks/useLiveAnalytics";
 
 const Analytics = () => {
+  const { summary, loading } = useLiveAnalytics();
+
+  const formatCompactNumber = (value) =>
+    new Intl.NumberFormat("en", {
+      notation: "compact",
+      maximumFractionDigits: value >= 1000 ? 1 : 0,
+    }).format(value || 0);
+
   const stats = [
     {
       icon: Users,
       title: "Active Users",
-      value: "2.4M+",
-      growth: "+15%",
+      value: formatCompactNumber(summary.totalUsers),
+      growth: `${summary.activeCandidates} seekers`,
       color: "blue",
     },
     {
       icon: Briefcase,
       title: "Jobs Posted",
-      value: "150K+",
-      growth: "+22%",
+      value: formatCompactNumber(summary.totalJobs),
+      growth: `${summary.openPositions} open now`,
       color: "violet",
     },
     {
       icon: Target,
       title: "Successful Hires",
-      value: "89K+",
-      growth: "+18%",
+      value: formatCompactNumber(summary.successfulHires),
+      growth: `${summary.interviewsScheduled} interviews`,
       color: "emerald",
     },
     {
       icon: TrendingUp,
       title: "Match Rate",
-      value: "94%",
-      growth: "+8%",
+      value: `${summary.matchRate}%`,
+      growth: `${summary.totalApplications} applications`,
       color: "orange",
+    },
+  ];
+
+  const bottomStats = [
+    {
+      value: formatCompactNumber(summary.activeEmployers),
+      label: "Active Employers",
+      className: "border-cyan-400/20 bg-cyan-500/10 text-cyan-300",
+    },
+    {
+      value: formatCompactNumber(summary.interviewsScheduled),
+      label: "Interview Pipeline",
+      className: "border-violet-400/20 bg-violet-500/10 text-violet-300",
+    },
+    {
+      value: formatCompactNumber(summary.remoteJobs),
+      label: "Remote Roles",
+      className: "border-emerald-400/20 bg-emerald-500/10 text-emerald-300",
+    },
+    {
+      value: "30s",
+      label: "Live Refresh",
+      className: "border-orange-400/20 bg-orange-500/10 text-orange-300",
     },
   ];
 
@@ -83,7 +123,8 @@ const Analytics = () => {
           viewport={{ once: true }}
           className="mx-auto mb-16 max-w-3xl text-center"
         >
-          <span className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-4 py-1 text-sm font-medium text-cyan-300 backdrop-blur-md">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1 text-sm font-medium text-cyan-300 backdrop-blur-md">
+            <Radio className="h-4 w-4" />
             Real-time hiring intelligence
           </span>
 
@@ -95,20 +136,32 @@ const Analytics = () => {
           </h2>
 
           <p className="mt-5 text-lg leading-8 text-slate-300">
-            Real-time insights and data-driven results that showcase the power
-            of our hiring ecosystem. Track growth, performance, and matching
-            efficiency in one beautiful dashboard.
+            Live platform totals pulled from jobs, users, and applications,
+            with automatic refresh so the homepage reflects what is happening
+            right now.
           </p>
         </motion.div>
 
-        {/* Stats Cards */}
+        <div className="mb-8 flex flex-wrap items-center justify-center gap-3 text-sm text-slate-400">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2">
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+            Refresh every 30 seconds
+          </span>
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2">
+            <Building2 className="h-4 w-4" />
+            {summary.refreshedAt
+              ? `Last sync ${new Date(summary.refreshedAt).toLocaleTimeString()}`
+              : "Waiting for live data"}
+          </span>
+        </div>
+
         <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
           {stats.map((stat, index) => {
             const style = colorStyles[stat.color];
 
             return (
               <motion.div
-                key={index}
+                key={stat.title}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.12, duration: 0.6 }}
@@ -165,29 +218,22 @@ const Analytics = () => {
                 Smarter insights for faster hiring decisions
               </h3>
               <p className="mt-4 max-w-2xl text-slate-300">
-                Monitor platform performance, user engagement, job activity, and
-                hiring outcomes with a sleek analytics experience designed for
-                modern job portals.
+                This version stays honest about platform activity. It reads from
+                your real database and keeps the section visually calm, legible,
+                and current for both job seekers and employers.
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <div className="rounded-2xl border border-cyan-400/20 bg-cyan-500/10 p-4 text-center">
-                <p className="text-2xl font-bold text-cyan-300">98%</p>
-                <p className="mt-1 text-sm text-slate-300">User Satisfaction</p>
-              </div>
-              <div className="rounded-2xl border border-violet-400/20 bg-violet-500/10 p-4 text-center">
-                <p className="text-2xl font-bold text-violet-300">24/7</p>
-                <p className="mt-1 text-sm text-slate-300">Platform Activity</p>
-              </div>
-              <div className="rounded-2xl border border-emerald-400/20 bg-emerald-500/10 p-4 text-center">
-                <p className="text-2xl font-bold text-emerald-300">1.2s</p>
-                <p className="mt-1 text-sm text-slate-300">Avg Match Speed</p>
-              </div>
-              <div className="rounded-2xl border border-orange-400/20 bg-orange-500/10 p-4 text-center">
-                <p className="text-2xl font-bold text-orange-300">67%</p>
-                <p className="mt-1 text-sm text-slate-300">Faster Hiring</p>
-              </div>
+              {bottomStats.map((item) => (
+                <div
+                  key={item.label}
+                  className={`rounded-2xl border p-4 text-center ${item.className}`}
+                >
+                  <p className="text-2xl font-bold">{item.value}</p>
+                  <p className="mt-1 text-sm text-slate-300">{item.label}</p>
+                </div>
+              ))}
             </div>
           </div>
         </motion.div>

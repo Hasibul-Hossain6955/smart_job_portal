@@ -1,5 +1,3 @@
-const fs = require("fs");
-const path = require("path");
 const User = require("../models/User");
 
 // @desc Update logged-in user profile
@@ -24,7 +22,9 @@ exports.updateProfile = async (req, res) => {
 
     if (name !== undefined) user.name = name;
     if (avatar !== undefined) user.avatar = avatar;
-    if (resume !== undefined) user.resume = resume;
+    if (user.role === "jobseeker" && resume !== undefined) {
+      user.resume = resume;
+    }
 
     if (user.role === "employer") {
       if (companyName !== undefined) user.companyName = companyName;
@@ -36,19 +36,24 @@ exports.updateProfile = async (req, res) => {
 
     const updatedUser = await user.save();
 
+    const responseUser = {
+      _id: updatedUser._id,
+      name: updatedUser.name,
+      email: updatedUser.email,
+      role: updatedUser.role,
+      avatar: updatedUser.avatar || "",
+      companyName: updatedUser.companyName || "",
+      companyDescription: updatedUser.companyDescription || "",
+      companyLogo: updatedUser.companyLogo || "",
+    };
+
+    if (updatedUser.role === "jobseeker") {
+      responseUser.resume = updatedUser.resume || "";
+    }
+
     return res.status(200).json({
       message: "Profile updated successfully",
-      user: {
-        _id: updatedUser._id,
-        name: updatedUser.name,
-        email: updatedUser.email,
-        role: updatedUser.role,
-        avatar: updatedUser.avatar || "",
-        resume: updatedUser.resume || "",
-        companyName: updatedUser.companyName || "",
-        companyDescription: updatedUser.companyDescription || "",
-        companyLogo: updatedUser.companyLogo || "",
-      },
+      user: responseUser,
     });
   } catch (err) {
     return res.status(500).json({ message: err.message });
@@ -94,7 +99,7 @@ exports.updatePassword = async (req, res) => {
   }
 };
 
-// @desc Delete resume file path from DB and optionally local file
+// @desc Delete resume URL from DB
 // @route DELETE /api/users/resume
 // @access Private
 exports.deleteResume = async (req, res) => {
@@ -113,17 +118,6 @@ exports.deleteResume = async (req, res) => {
 
     if (!user.resume) {
       return res.status(400).json({ message: "No resume found" });
-    }
-
-    const resumeUrl = user.resume;
-    const filename = resumeUrl.split("/uploads/")[1];
-
-    if (filename) {
-      const filePath = path.join(__dirname, "../uploads", filename);
-
-      if (fs.existsSync(filePath)) {
-        fs.unlinkSync(filePath);
-      }
     }
 
     user.resume = "";
@@ -148,7 +142,13 @@ exports.getPublicProfile = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
-    return res.status(200).json(user);
+    const publicProfile = user.toObject();
+
+    if (publicProfile.role !== "jobseeker") {
+      delete publicProfile.resume;
+    }
+
+    return res.status(200).json(publicProfile);
   } catch (err) {
     return res.status(500).json({ message: err.message });
   }
